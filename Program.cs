@@ -2,6 +2,7 @@
 using HealthcareSystem;
 using WarehouseManagement;
 using GradingSystem;
+using InventorySystem;
 
 Console.WriteLine("=== Multi-System Application Launcher ===\n");
 Console.WriteLine("Choose a system to run:");
@@ -9,8 +10,9 @@ Console.WriteLine("1. Finance Management System");
 Console.WriteLine("2. Healthcare Management System");
 Console.WriteLine("3. Warehouse Inventory Management System");
 Console.WriteLine("4. School Grading System");
-Console.WriteLine("5. Run All Systems");
-Console.Write("\nEnter your choice (1-5): ");
+Console.WriteLine("5. Inventory System (Records & File Operations)");
+Console.WriteLine("6. Run All Systems");
+Console.Write("\nEnter your choice (1-6): ");
 
 var choice = Console.ReadLine();
 
@@ -34,6 +36,10 @@ switch (choice)
         break;
     case "5":
         Console.Clear();
+        RunInventorySystem();
+        break;
+    case "6":
+        Console.Clear();
         RunFinanceSystem();
         Console.WriteLine("\n" + new string('=', 60) + "\n");
         RunHealthcareSystem();
@@ -41,11 +47,13 @@ switch (choice)
         RunWarehouseSystem();
         Console.WriteLine("\n" + new string('=', 60) + "\n");
         RunGradingSystem();
+        Console.WriteLine("\n" + new string('=', 60) + "\n");
+        RunInventorySystem();
         break;
     default:
-        Console.WriteLine("Invalid choice. Running Grading System by default...");
+        Console.WriteLine("Invalid choice. Running Inventory System by default...");
         Console.Clear();
-        RunGradingSystem();
+        RunInventorySystem();
         break;
 }
 
@@ -176,6 +184,60 @@ static void RunGradingSystem()
     catch
     {
         // Exception already handled in gradingApp.Run
+    }
+}
+
+static void RunInventorySystem()
+{
+    var inventoryApp = new InventorySystem.InventoryApp();
+
+    Console.WriteLine("=== Inventory Management System ===\n");
+
+    try
+    {
+        // Step 1: Seed sample data
+        inventoryApp.SeedSampleData();
+
+        // Step 2: Save data to file
+        inventoryApp.SaveData();
+
+        // Step 3: Clear memory and simulate new session
+        Console.WriteLine("Simulating new session - clearing memory...");
+        inventoryApp.ClearInventory();
+        inventoryApp.PrintAllItems(); // Should show empty inventory
+
+        // Step 4: Load data from file
+        inventoryApp.LoadData();
+
+        // Step 5: Print all items to confirm data recovery
+        inventoryApp.PrintAllItems();
+
+        // Additional demonstrations
+        inventoryApp.DisplayInventoryStats();
+        inventoryApp.DemonstrateImmutability();
+
+        // Test error handling
+        Console.WriteLine("=== Testing Error Handling ===\n");
+
+        Console.WriteLine("1. Testing duplicate ID addition...");
+        try
+        {
+            var duplicateItem = new InventorySystem.Models.InventoryItem(1, "Duplicate Item", 10, DateTime.Now);
+            inventoryApp.Logger.Add(duplicateItem);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Caught expected exception: {ex.Message}");
+        }
+        Console.WriteLine();
+
+        Console.WriteLine("2. Testing removal of non-existent item...");
+        var removed = inventoryApp.Logger.Remove(999);
+        Console.WriteLine($"Item removed: {removed}");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Unexpected error in inventory system: {ex.Message}");
     }
 }
 
